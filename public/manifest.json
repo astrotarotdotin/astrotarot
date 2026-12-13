@@ -1,0 +1,21 @@
+{
+  "name": "AstroTarot",
+  "short_name": "AstroTarot",
+  "description": "Tarot Readings & Spiritual Guidance by Ishita Nag",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#1e1636",
+  "theme_color": "#1e1636",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

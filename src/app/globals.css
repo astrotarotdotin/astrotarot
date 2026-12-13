@@ -298,3 +298,33 @@ input:-webkit-autofill:focus {
     gap: 6px;
   }
 }
+/* ── Sticky mobile CTA bar ───────────────────────────────────
+   Shown at bottom of screen on mobile only.
+   Hidden on desktop via display:none in the media query.
+   MobileBookCTA.tsx handles hiding on specific pages. */
+.mobile-cta-bar {
+  display: none; /* hidden on desktop */
+}
+.mobile-cta-spacer {
+  display: none; /* hidden on desktop — no spacer needed */
+}
+
+@media (max-width: 768px) {
+  .mobile-cta-bar {
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    gap: 8px;
+    padding: 12px 16px;
+    background: rgba(20, 14, 42, 0.96);
+    border-top: 1px solid rgba(200, 168, 240, 0.2);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  .mobile-cta-spacer {
+    display: block; /* reserve space so content doesn't hide behind bar */
+  }
+}

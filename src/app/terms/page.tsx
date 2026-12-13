@@ -1,0 +1,116 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Terms & Conditions — AstroTarot",
+  description: "Terms and conditions for booking readings, enrolling in workshops, and purchasing products from AstroTarot.",
+};
+
+export default function TermsPage() {
+  return (
+    <section className="section" style={{ maxWidth: 760, margin: "0 auto" }}>
+      {/* Header */}
+      <div style={{ textAlign: "center", marginBottom: 56 }}>
+        <div className="rune-line" style={{ marginBottom: 20 }}>
+          <span style={{ fontFamily: "var(--font-ui)", fontSize: 12, letterSpacing: "0.3em", textTransform: "uppercase", color: "var(--violet-mid)" }}>
+            Legal
+          </span>
+        </div>
+        <h1 style={{ fontSize: "clamp(28px, 4vw, 40px)", marginBottom: 12 }}>Terms & Conditions</h1>
+        <p style={{ fontFamily: "var(--font-ui)", fontSize: 13, color: "var(--silver)", opacity: 0.55 }}>
+          Last updated: August 2026
+        </p>
+      </div>
+
+      <div style={{ fontFamily: "var(--font-body)", fontSize: 17, lineHeight: 1.9, color: "var(--silver)", opacity: 0.85 }}>
+
+        <Section title="1. Acceptance of terms">
+          By using astrotarot.in and making any booking, purchase, or enquiry, you agree to these Terms and Conditions. If you do not agree, please do not use this website.
+        </Section>
+
+        <Section title="2. Nature of services">
+          AstroTarot offers tarot card readings, spiritual guidance, and wellness tools for entertainment and personal reflection purposes. Tarot readings are not a substitute for professional medical, legal, financial, or psychological advice. All readings and interpretations are the personal perspective of the reader and should be used at your own discretion.
+        </Section>
+
+        <Section title="3. Booking a reading">
+          <ul>
+            <li>Sessions are conducted via WhatsApp Video at the time slot you select during booking.</li>
+            <li>Payment is collected in full at the time of booking via Razorpay.</li>
+            <li>Your slot is confirmed only after successful payment.</li>
+            <li>Please be available on WhatsApp 5 minutes before your scheduled time.</li>
+            <li>If you are more than 15 minutes late without notice, the session may be forfeited without refund.</li>
+          </ul>
+        </Section>
+
+        <Section title="4. Cancellation and rescheduling">
+          <ul>
+            <li><strong>Cancellation by you:</strong> Cancellations made more than 24 hours before the scheduled session are eligible for a full refund. Cancellations made within 24 hours are non-refundable.</li>
+            <li><strong>Cancellation by us:</strong> If we need to cancel your session, you will be offered a full refund or a reschedule at no extra cost.</li>
+            <li><strong>Rescheduling:</strong> You may reschedule your session up to 12 hours before the scheduled time by contacting us on WhatsApp at +91 79828 82591. One free reschedule is allowed per booking.</li>
+            <li><strong>Emergency Reading:</strong> Due to its same-day nature, Emergency Reading bookings are non-refundable once confirmed.</li>
+          </ul>
+        </Section>
+
+        <Section title="5. Refund policy">
+          Approved refunds are processed to the original payment method via Razorpay within 5–7 business days. To request a refund, contact us at healandpeace7@gmail.com with your booking reference. We reserve the right to decline refund requests that do not meet the conditions above.
+        </Section>
+
+        <Section title="6. Workshop enrolment">
+          <ul>
+            <li>Workshop fees are collected in full at the time of enrolment.</li>
+            <li>Cancellation more than 48 hours before the workshop start date: full refund.</li>
+            <li>Cancellation within 48 hours: no refund, but you may transfer your enrolment to a future batch (subject to availability).</li>
+            <li>Workshop dates and content are subject to change. You will be notified via WhatsApp of any changes.</li>
+          </ul>
+        </Section>
+
+        <Section title="7. Shop orders">
+          <ul>
+            <li>All products are physical items shipped via Blue Dart or a comparable courier from India.</li>
+            <li>Shipping timelines are estimated and not guaranteed.</li>
+            <li>Once shipped, risk of loss passes to the buyer.</li>
+            <li>Returns are accepted within 7 days of delivery for unused, undamaged items in original packaging. Contact healandpeace7@gmail.com to initiate a return.</li>
+            <li>Crystals and spiritual tools are sold as-is for their aesthetic and personal use. We make no claims about their metaphysical properties.</li>
+          </ul>
+        </Section>
+
+        <Section title="8. Free tarot reading">
+          The free AI-powered tarot reading is provided for entertainment and exploration. It is generated by an AI model (Anthropic Claude) and does not represent the personal views of AstroTarot or Ishita Nag. Each user is entitled to two free readings per device.
+        </Section>
+
+        <Section title="9. Coupon codes">
+          Coupon codes are valid only for the packages and time periods specified. They cannot be combined with other offers, transferred, or redeemed for cash. AstroTarot reserves the right to cancel or modify coupon codes at any time.
+        </Section>
+
+        <Section title="10. Intellectual property">
+          All content on this website — including text, tarot card artwork, design elements, and images — is the property of AstroTarot and Ishita Nag unless otherwise stated. You may not reproduce, distribute, or use any content without prior written permission.
+        </Section>
+
+        <Section title="11. Limitation of liability">
+          AstroTarot shall not be liable for any indirect, incidental, or consequential damages arising from the use of this website or its services. Our total liability in any matter is limited to the amount paid for the specific service in question.
+        </Section>
+
+        <Section title="12. Governing law">
+          These Terms are governed by the laws of India. Any disputes shall be subject to the exclusive jurisdiction of courts in India.
+        </Section>
+
+        <Section title="13. Contact">
+          For any questions about these Terms, contact us at healandpeace7@gmail.com or via WhatsApp at +91 79828 82591.
+        </Section>
+
+      </div>
+    </section>
+  );
+}
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div style={{ marginBottom: 36 }}>
+      <h2 style={{ fontFamily: "var(--font-display)", fontSize: 20, color: "var(--lavender)", marginBottom: 12 }}>
+        {title}
+      </h2>
+      <div style={{ fontFamily: "var(--font-body)", fontSize: 17, lineHeight: 1.9, color: "var(--silver)", opacity: 0.85 }}>
+        {children}
+      </div>
+    </div>
+  );
+}
