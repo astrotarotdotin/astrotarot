@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { packageLabel, formatSessionTime } from "@/lib/format";
 
 interface Booking {
   id: string;
@@ -130,10 +131,9 @@ export default function AdminBookingsPage() {
   };
 
   const copyCancellationMessage = (b: Booking) => {
-    const message = `Hi ${b.client_name}, unfortunately your ${b.package.replace(
-      "_",
-      " "
-    )} session on ${new Date(b.slot_start).toLocaleString("en-IN")} has been cancelled. Please let us know if you'd like to rebook — sorry for the inconvenience!`;
+    const message = `Hi ${b.client_name}, unfortunately your ${packageLabel(
+      b.package
+    )} session on ${formatSessionTime(b.slot_start)} has been cancelled. Please let us know if you'd like to rebook, sorry for the inconvenience!`;
     navigator.clipboard.writeText(message);
     setCopiedId(`cancel-msg-${b.id}`);
     setTimeout(() => setCopiedId(null), 2000);
@@ -179,12 +179,11 @@ export default function AdminBookingsPage() {
 
     // Copy a ready-to-send WhatsApp message with the new time, since there's
     // no automated notification wired up yet — this saves retyping it.
-    const message = `Hi ${b.client_name}, your ${b.package.replace(
-      "_",
-      " "
-    )} session has been rescheduled to ${new Date(
+    const message = `Hi ${b.client_name}, your ${packageLabel(
+      b.package
+    )} session has been rescheduled to ${formatSessionTime(
       rescheduleSelectedSlot.start
-    ).toLocaleString("en-IN")}. Let us know if this doesn't work for you!`;
+    )}. Let us know if this doesn't work for you!`;
     navigator.clipboard.writeText(message);
     setCopiedId(`reschedule-msg-${b.id}`);
     setTimeout(() => setCopiedId(null), 3000);
@@ -244,20 +243,24 @@ export default function AdminBookingsPage() {
         }}
       >
         <div>
-          <p style={{ fontFamily: "var(--font-display)", fontSize: 16 }}>{b.client_name}</p>
-          <p style={{ fontSize: 15, opacity: 0.8 }}>
+          <p style={{ fontFamily: "var(--font-display)", fontSize: 22, marginBottom: 4 }}>{b.client_name}</p>
+          <p style={{ fontSize: 19, opacity: 0.9 }}>
             {b.client_phone} · {b.client_email || "no email"}
           </p>
-          <p style={{ fontSize: 15, opacity: 0.8, marginTop: 4 }}>
-            {b.package.replace("_", " ")} · ₹{b.amount_paid} ·{" "}
-            {new Date(b.slot_start).toLocaleString("en-IN")}
+          <p style={{ fontSize: 19, opacity: 0.9, marginTop: 4 }}>
+            {packageLabel(b.package)} · ₹{b.amount_paid} · {formatSessionTime(b.slot_start)}
           </p>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-          <span className="badge-fairy" style={{ opacity: b.payment_status === "paid" ? 1 : 0.5 }}>
+          <span
+            className="badge-fairy"
+            style={{ fontSize: 12, opacity: b.payment_status === "paid" ? 1 : 0.5 }}
+          >
             {b.payment_status}
           </span>
-          <span className="badge-fairy">{b.session_status}</span>
+          <span className="badge-fairy" style={{ fontSize: 12 }}>
+            {b.session_status}
+          </span>
 
           {b.session_status === "upcoming" && (
             <>
@@ -293,7 +296,7 @@ export default function AdminBookingsPage() {
       {confirmingCancelId === b.id && (
         <ConfirmPanel
           title="Cancel this booking?"
-          message={`This will cancel ${b.client_name}'s session and free up that time slot. This won't notify them automatically — you'll get a ready-to-copy message afterward.`}
+          message={`This will cancel ${b.client_name}'s session and free up that time slot. This won't notify them automatically. You'll get a ready-to-copy message afterward.`}
           confirmLabel="Yes, cancel booking"
           onConfirm={() => updateStatus(b.id, "cancelled")}
           onCancel={() => setConfirmingCancelId(null)}
@@ -329,7 +332,7 @@ export default function AdminBookingsPage() {
             <p style={{ opacity: 0.6, fontSize: 14 }}>Loading available times…</p>
           )}
           {!loadingRescheduleSlots && rescheduleDate && rescheduleSlots.length === 0 && (
-            <p style={{ opacity: 0.6, fontSize: 14 }}>No availability that day — try another date.</p>
+            <p style={{ opacity: 0.6, fontSize: 14 }}>No availability that day. Try another date.</p>
           )}
 
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 16 }}>
@@ -366,7 +369,7 @@ export default function AdminBookingsPage() {
 
       {copiedId === `reschedule-msg-${b.id}` && (
         <p style={{ fontSize: 12, opacity: 0.7, marginTop: 6 }}>
-          Rescheduled — a WhatsApp message with the new time was copied to your clipboard.
+          Rescheduled. A WhatsApp message with the new time was copied to your clipboard.
         </p>
       )}
     </div>
