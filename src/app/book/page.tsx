@@ -172,7 +172,7 @@ export default function BookPage() {
         {/* Step 1 — Package */}
         <div style={{ marginBottom: 40 }}>
           <p className="badge-fairy" style={{ marginBottom: 16 }}>Step 1 · Choose a reading</p>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 12 }}>
+          <div className="package-grid" style={{ gap: 12 }}>
             {PACKAGES.map((p) => (
               <button
                 key={p.id}
