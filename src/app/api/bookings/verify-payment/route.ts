@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { getServiceClient } from "@/lib/supabase";
+import { notifyBooking } from "@/lib/notify";
 
 const PACKAGE_PRICES: Record<string, number> = {
   quick_clarity: 199,
@@ -90,7 +91,16 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Booking could not be saved" }, { status: 500 });
   }
 
-  // TODO: trigger WhatsApp notification to Ishita here once BSP is set up.
+  // Email alert to Ishita. Never throws; a failed email does not affect the booking.
+  await notifyBooking({
+    name: client_name,
+    phone: client_phone,
+    email: client_email,
+    pkg,
+    slotStart: slotStart.toISOString(),
+    amount: PACKAGE_PRICES[pkg],
+    coupon: coupon_code,
+  });
 
   return NextResponse.json({ success: true, bookingId: data.id });
 }
