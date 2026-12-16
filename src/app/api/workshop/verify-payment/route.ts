@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { getServiceClient } from "@/lib/supabase";
+import { notifyWorkshop } from "@/lib/notify";
 
 const WORKSHOP_PRICE = 2999;
 
@@ -53,8 +54,14 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Enrollment could not be saved" }, { status: 500 });
   }
 
-  // TODO: WhatsApp notification to Ishita — same as bookings, not wired
-  // yet since there's no BSP account (see SYSTEM.md Section 10).
+  // Email alert to Ishita. Never throws; a failed email does not affect the enrolment.
+  await notifyWorkshop({
+    name: client_name,
+    phone: client_phone,
+    email: client_email,
+    batchDate: data.batch_start_date,
+    amount: WORKSHOP_PRICE,
+  });
 
   // Trimmed response — only what the confirmation screen needs.
   return NextResponse.json({ success: true, enrollmentId: data.id });
