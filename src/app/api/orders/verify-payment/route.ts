@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { getServiceClient } from "@/lib/supabase";
+import { notifyOrder } from "@/lib/notify";
 
 // POST /api/orders/verify-payment
 // Verifies Razorpay signature, records the order, decrements stock.
@@ -61,7 +62,15 @@ export async function POST(req: NextRequest) {
         });
     }
 
-    // TODO: trigger WhatsApp notification to Ishita here once BSP is set up
+    // Email alert to Ishita. Never throws; a failed email does not affect the order.
+    await notifyOrder({
+      name: customer_name,
+      phone: customer_phone,
+      email: customer_email,
+      address: shipping_address,
+      items,
+      total: total_amount,
+    });
 
     return NextResponse.json({ success: true, orderId: data.id });
   } catch (err) {
