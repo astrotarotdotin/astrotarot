@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
 
 // ── Types ──────────────────────────────────────────────────────
@@ -25,6 +25,59 @@ async function saveContent(token: string, updates: Record<string, string>) {
     body: JSON.stringify({ updates }),
   });
   if (!res.ok) throw new Error("Save failed");
+}
+
+// ── About photo upload ─────────────────────────────────────────
+// Sends the chosen photo to Cloudinary and returns its web address.
+// Uses the same upload preset as Products and Banners, so no new setup is needed.
+const CLOUD_NAME = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
+const UPLOAD_PRESET = "astrotarot_products";
+const MAX_PHOTO_MB = 5;
+const MIN_PHOTO_PX = 400;
+
+// Returns null if the photo is fine, or a plain-English problem to show.
+function checkPhoto(file: File): Promise<string | null> {
+  return new Promise((resolve) => {
+    if (!["image/jpeg", "image/webp"].includes(file.type)) {
+      return resolve("Please choose a JPG or WebP photo.");
+    }
+    if (file.size > MAX_PHOTO_MB * 1024 * 1024) {
+      return resolve(`This photo is too big. The limit is ${MAX_PHOTO_MB} MB.`);
+    }
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      if (img.naturalWidth < MIN_PHOTO_PX || img.naturalHeight < MIN_PHOTO_PX) {
+        resolve(
+          `This photo is too small (${img.naturalWidth}×${img.naturalHeight}px). ` +
+          `It must be at least ${MIN_PHOTO_PX}×${MIN_PHOTO_PX}px.`
+        );
+      } else {
+        resolve(null);
+      }
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      resolve("This photo could not be read. Please try another one.");
+    };
+    img.src = url;
+  });
+}
+
+async function uploadPhoto(file: File): Promise<string> {
+  if (!CLOUD_NAME) throw new Error("Cloudinary is not set up");
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("upload_preset", UPLOAD_PRESET);
+  formData.append("folder", "about");
+  const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`, {
+    method: "POST",
+    body: formData,
+  });
+  if (!res.ok) throw new Error("Upload failed");
+  const data = await res.json();
+  return data.secure_url as string;
 }
 
 // ── SectionCard ────────────────────────────────────────────────
@@ -98,6 +151,9 @@ export default function AdminContentPage() {
   // About section
   const [aboutBio, setAboutBio]         = useState("");
   const [aboutPhotoUrl, setAboutPhotoUrl] = useState("");
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [photoChanged, setPhotoChanged]     = useState(false); // true until she clicks Save
+  const photoInputRef = useRef<HTMLInputElement>(null);
 
   // Testimonials
   const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
@@ -196,11 +252,34 @@ export default function AdminContentPage() {
         about_bio:       aboutBio.trim(),
         about_photo_url: aboutPhotoUrl.trim(),
       });
+      setPhotoChanged(false);
       showFlash("about", true, "About section saved.");
     } catch {
       showFlash("about", false, "Failed to save.");
     } finally {
       setSaving(null);
+    }
+  }
+
+  // ── About photo: she picked a file ───────────────────────────
+  async function handlePhotoChosen(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = ""; // lets her choose the same file again later
+    if (!file) return;
+    setUploadingPhoto(true);
+    try {
+      const problem = await checkPhoto(file);
+      if (problem) {
+        showFlash("photo", false, problem);
+        return;
+      }
+      const url = await uploadPhoto(file);
+      setAboutPhotoUrl(url);
+      setPhotoChanged(true);
+    } catch {
+      showFlash("photo", false, "Upload failed. Please check your internet and try again.");
+    } finally {
+      setUploadingPhoto(false);
     }
   }
 
@@ -374,20 +453,57 @@ export default function AdminContentPage() {
           />
         </div>
         <div style={{ marginBottom: 20 }}>
-          <label style={labelStyle}>Photo URL (paste Cloudinary link here)</label>
-          <input
-            type="text"
-            value={aboutPhotoUrl}
-            onChange={(e) => setAboutPhotoUrl(e.target.value)}
-            placeholder="https://res.cloudinary.com/…"
-            style={inputStyle}
-          />
-          {aboutPhotoUrl && (
-            <img
-              src={aboutPhotoUrl}
-              alt="Preview"
-              style={{ marginTop: 10, width: 100, height: 100, objectFit: "cover", borderRadius: "50%", border: "2px solid rgba(200,168,240,0.3)" }}
-            />
+          <label style={labelStyle}>Your Photo</label>
+          <p style={{ fontFamily: "var(--font-body)", fontSize: 14, color: "var(--silver)", opacity: 0.75, marginBottom: 12 }}>
+            Use a square photo of your face, JPG or WebP, at least 800×800px. It is shown as a circle.
+          </p>
+          <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
+            {aboutPhotoUrl ? (
+              <img
+                src={aboutPhotoUrl}
+                alt="Preview of your About photo"
+                style={{ width: 100, height: 100, objectFit: "cover", borderRadius: "50%", border: "2px solid rgba(200,168,240,0.3)" }}
+              />
+            ) : (
+              <div
+                style={{ width: 100, height: 100, borderRadius: "50%", border: "2px dashed rgba(200,168,240,0.3)", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "var(--font-ui)", fontSize: 11, color: "var(--silver)", opacity: 0.6 }}
+              >
+                No photo
+              </div>
+            )}
+            <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+              <input
+                ref={photoInputRef}
+                type="file"
+                accept="image/jpeg,image/webp"
+                onChange={handlePhotoChosen}
+                style={{ display: "none" }}
+              />
+              <button
+                type="button"
+                className="btn-fairy"
+                onClick={() => photoInputRef.current?.click()}
+                disabled={uploadingPhoto}
+                style={{ fontSize: 12 }}
+              >
+                {uploadingPhoto ? "Uploading…" : aboutPhotoUrl ? "Change photo" : "Upload photo"}
+              </button>
+              {aboutPhotoUrl && !uploadingPhoto && (
+                <button
+                  type="button"
+                  onClick={() => { setAboutPhotoUrl(""); setPhotoChanged(true); }}
+                  style={{ background: "none", border: "none", color: "var(--rose-soft)", cursor: "pointer", fontFamily: "var(--font-ui)", fontSize: 12 }}
+                >
+                  Remove photo
+                </button>
+              )}
+            </div>
+          </div>
+          <FlashMsg section="photo" flash={flash} />
+          {photoChanged && (
+            <p style={{ fontFamily: "var(--font-ui)", fontSize: 12, color: "var(--gold)", marginTop: 12 }}>
+              Photo changed. Click &quot;Save About Section&quot; below to publish it.
+            </p>
           )}
         </div>
         <button className="btn-fairy" onClick={saveAbout} disabled={saving === "about"} style={{ fontSize: 12 }}>
