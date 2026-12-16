@@ -280,6 +280,21 @@ input:-webkit-autofill:focus {
   }
 }
 
+/* Reading packages (Home and Book pages).
+   minmax(0, 1fr) lets a column shrink below its longest word, so long
+   names like "EMERGENCY READING" can never push the page sideways.
+   On phones the three cards stack into one column. */
+.package-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+@media (max-width: 640px) {
+  .package-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* Tarot card grid — 78 cards, fixed column count so it's always a clean
    rectangle (78 = 13x6 or 6x13), never a ragged last row. */
 .tarot-grid {
