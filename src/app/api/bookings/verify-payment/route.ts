@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
+import Razorpay from "razorpay";
 import { getServiceClient } from "@/lib/supabase";
 import { notifyBooking } from "@/lib/notify";
 
@@ -8,6 +9,25 @@ const PACKAGE_PRICES: Record<string, number> = {
   detailed: 999,
   emergency: 1499,
 };
+
+// What the customer actually paid, read from Razorpay's own order record.
+// This matters when a coupon was used: the booking must show the discounted
+// amount, not the full package price. If Razorpay cannot be reached, the full
+// package price is used so the booking is never lost.
+async function getPaidAmount(orderId: string, fallback: number): Promise<number> {
+  try {
+    const razorpay = new Razorpay({
+      key_id: process.env.RAZORPAY_KEY_ID!,
+      key_secret: process.env.RAZORPAY_KEY_SECRET!,
+    });
+    const order = await razorpay.orders.fetch(orderId);
+    const rupees = Math.round(Number(order.amount)) / 100;
+    return Number.isFinite(rupees) && rupees > 0 ? rupees : fallback;
+  } catch (err) {
+    console.warn("[bookings/verify-payment] Could not read the paid amount from Razorpay:", err);
+    return fallback;
+  }
+}
 
 export async function POST(req: NextRequest) {
   const body = await req.json();
@@ -37,6 +57,7 @@ export async function POST(req: NextRequest) {
   const slotEnd = new Date(slotStart.getTime() + 30 * 60000);
 
   const supabase = getServiceClient();
+  const amountPaid = await getPaidAmount(razorpay_order_id, PACKAGE_PRICES[pkg]);
 
   // ── Double-booking conflict check ─────────────────────────────────────────
   // Payment is already verified above. Now check if another booking was
@@ -76,7 +97,7 @@ export async function POST(req: NextRequest) {
       client_phone,
       client_email,
       package: pkg,
-      amount_paid: PACKAGE_PRICES[pkg],
+      amount_paid: amountPaid,
       slot_start: slotStart.toISOString(),
       slot_end: slotEnd.toISOString(),
       payment_status: "paid",
@@ -98,8 +119,9 @@ export async function POST(req: NextRequest) {
     email: client_email,
     pkg,
     slotStart: slotStart.toISOString(),
-    amount: PACKAGE_PRICES[pkg],
+    amount: amountPaid,
     coupon: coupon_code,
+    bookingId: data.id,
   });
 
   return NextResponse.json({ success: true, bookingId: data.id });
