@@ -20,8 +20,8 @@ export default function TarotCardFace({ card, size = "small" }: Props) {
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
-        gap: isLarge ? 8 : 3,
-        padding: isLarge ? 10 : 3,
+        gap: isLarge ? 8 : 4,
+        padding: isLarge ? 10 : "4px 3px 8px",
       }}
     >
       <div style={{ width: isLarge ? 70 : "78%", flex: isLarge ? "none" : 1 }}>
