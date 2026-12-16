@@ -225,13 +225,7 @@ export default function HomePage() {
             <h2 style={{ fontSize: "clamp(28px, 4vw, 40px)" }}>Choose your reading</h2>
           </div>
 
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(3, 1fr)",
-              gap: 24,
-            }}
-          >
+          <div className="package-grid">
             {packages.map((p, i) => (
               <Link key={p.name} href="/book" style={{ textDecoration: "none" }}>
                 <motion.div
