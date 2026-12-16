@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 
 // Placeholder bio used until Ishita fills in her own via /admin/content → About You
 const PLACEHOLDER_BIO =
-  "Ishita Nag is a certified tarot reader and spiritual wellness practitioner with years of experience guiding seekers through life's most meaningful crossroads. Her readings blend intuition, symbolism, and compassionate insight to help you navigate love, purpose, career, and healing. Every session is a sacred space — held with honesty, warmth, and deep respect for your unique journey. Whether you're seeking clarity on a single question or a fuller picture of where you stand, Ishita meets you exactly where you are.";
+  "Ishita Nag is a tarot reader and spiritual wellness practitioner with years of experience guiding seekers through life's most meaningful crossroads. Her readings blend intuition, symbolism, and compassionate insight to help you navigate love, purpose, career, and healing. Every session is a sacred space — held with honesty, warmth, and deep respect for your unique journey. Whether you're seeking clarity on a single question or a fuller picture of where you stand, Ishita meets you exactly where you are.";
 
 export default function AboutPage() {
   const [bio, setBio] = useState(PLACEHOLDER_BIO);
