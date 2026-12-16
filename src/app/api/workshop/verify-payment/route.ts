@@ -61,6 +61,7 @@ export async function POST(req: NextRequest) {
     email: client_email,
     batchDate: data.batch_start_date,
     amount: WORKSHOP_PRICE,
+    enrollmentId: data.id,
   });
 
   // Trimmed response — only what the confirmation screen needs.
