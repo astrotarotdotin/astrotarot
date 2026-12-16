@@ -70,6 +70,7 @@ export async function POST(req: NextRequest) {
       address: shipping_address,
       items,
       total: total_amount,
+      orderId: data.id,
     });
 
     return NextResponse.json({ success: true, orderId: data.id });
